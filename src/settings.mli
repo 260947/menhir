@@ -53,6 +53,11 @@ val dump: bool
 (** Whether the automaton should be dumped after conflict resolution. *)
 val dump_resolved: bool
 
+(** Whether dynamic execution counts should be appended to a .csv file
+    (code back-end only; undocumented). The [string] argument is the
+    name of the output file. *)
+val profiling: string option
+
 (** Whether the grammar's reference graph should be dumped. *)
 val reference_graph: bool
 

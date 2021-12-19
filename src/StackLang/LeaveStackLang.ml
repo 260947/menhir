@@ -89,6 +89,95 @@ let stoken =
 
 (* -------------------------------------------------------------------------- *)
 
+(* Dynamic performance counters. *)
+
+(* We measure the number of lexer calls,
+   the number of PUSH instructions,
+   the total size of the stack cells involved in PUSH instructions,
+   the number of CASEtag instructions,
+   the number of CASEtok instructions. *)
+
+(* This is done only when --profiling is enabled at parser compile time. *)
+
+let profiling =
+  Settings.profiling <> None
+
+let c_lexer, c_push, c_words, c_casetag, c_casetok =
+  prefix "c_lexer",
+  prefix "c_push",
+  prefix "c_words",
+  prefix "c_casetag",
+  prefix "c_casetok"
+
+let counters =
+  if profiling then [ c_lexer; c_push; c_words; c_casetag; c_casetok ] else []
+
+let counterdefs =
+  counters |> List.map begin fun counter ->
+    def counter (EApp (EVar "Stdlib.ref", [EIntConst 0]))
+  end
+
+let seq e1 e2 =
+  blet ([PUnit, e1], e2)
+
+let deref counter =
+  EApp (EVar "Stdlib.(!)", [EVar counter])
+
+let assign counter v =
+  EApp (EVar "Stdlib.(:=)", [EVar counter; v])
+
+let add v1 v2 =
+  EApp (EVar "Stdlib.(+)", [v1; v2])
+
+let increment counter delta e =
+  if profiling then
+    seq (assign counter (add (deref counter) (EIntConst delta))) e
+  else
+    e
+
+let sizeof cell =
+  let open Invariant in
+  2 +
+  (if holds_semv cell then 1 else 0) +
+  (if holds_state cell then 1 else 0) +
+  (if holds_startp cell then 1 else 0) +
+  (if holds_endp cell then 1 else 0)
+
+let access field e =
+  ERecordAccess (e, field)
+
+let dump e =
+  assert profiling;
+  let name = EStringConst (Option.force Settings.profiling) in
+  (* We append one line to the file [name]. *)
+  let create = EData ("Open_creat", [])
+  and append = EData ("Open_append", [])
+  and nil = EData ("[]", [])
+  and cons x xs = EData ("(::)", [ x; xs ]) in
+  let flags = cons create (cons append nil)
+  and perm = EIntConst 0o666 in
+  (* The expression [e] is expected to denote [lexbuf]. Its presence
+     allows us to extract the name of the file that is being parsed. *)
+  blet ([
+    PVar "f", EApp (EVar "Stdlib.open_out_gen", [flags; perm; name]);
+    PUnit, EApp (
+      EVar "Printf.fprintf",
+      EVar "f" ::
+      (* We print the name of the grammar,
+         followed with the name of the file that is being parsed,
+         followed with the performance counters. *)
+      EStringConst "%s, %s, %d, %d, %d, %d, %d\n%!" ::
+      EStringConst Settings.base ::
+      (e
+        |> access "Lexing.lex_curr_p"
+        |> access "Lexing.pos_fname") ::
+      List.map deref counters
+    );
+  ],
+  EApp (EVar "Stdlib.close_out", [EVar "f"]))
+
+(* -------------------------------------------------------------------------- *)
+
 (* The function [discard] takes a token off the input stream and
    queries the lexer for a new one.
 
@@ -602,6 +691,8 @@ let compile_prim prim =
       ERecordAccess (compile_value v, field)
   | PrimOCamlAction (bs, prod, action) ->
       compile_bindings bs (call_action prod action)
+  | PrimDump v ->
+      dump (compile_value v)
 
 let rec compile_block block =
   match block with
@@ -615,6 +706,8 @@ let rec compile_block block =
         )
       in
       blet ([ pxvar stack, data ], compile_block block)
+      |> increment c_push 1
+      |> increment c_words (sizeof cell)
 
   | IPop (ps, cell, block) ->
       assert (ps <> []);
@@ -646,6 +739,13 @@ let rec compile_block block =
 
   | IDef (bs, block) ->
       compile_bindings bs (compile_block block)
+
+  | IPrim (p, (PrimLexerCall _ as prim), block) ->
+      blet (
+        [ compile_pattern p, compile_prim prim ],
+        compile_block block
+      )
+      |> increment c_lexer 1
 
   | IPrim (p, prim, block) ->
       blet (
@@ -688,9 +788,11 @@ let rec compile_block block =
 
   | ICaseToken (r, branches, odefault) ->
       compile_casetoken r branches odefault
+      |> increment c_casetok 1
 
   | ICaseTag (r, branches) ->
       compile_casetag r branches
+      |> increment c_casetag 1
 
 and def_reg bs r =
   compile_value (Bindings.apply bs (VReg r))
@@ -885,6 +987,8 @@ let program =
       valdefs [ printtokendef; assertfalsedef ] @
 
       if1 Settings.trace (valdef discarddef) @
+
+      valdefs counterdefs @
 
       SIInclude (MStruct (
         SIAttribute ("ocaml.warning", "-4-37-39") ::

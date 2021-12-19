@@ -49,10 +49,16 @@ type bindings =
    as imperative updates of the global registers. We maintain the invariant
    that the domain of the bindings [bs] is a subset of [Action.var action]. *)
 
+(* The primitive operation [PrimDump] dumps dynamic execution counts to some
+   output channel (say, a file). Its argument is [lexbuf], which it needs to
+   read the name of the file that is being parsed. Its result is a unit
+   value. *)
+
 type primitive =
   | PrimLexerCall of value list
   | PrimOCamlFieldAccess of value * field
   | PrimOCamlAction of bindings * production * action
+  | PrimDump of value
 
 and field =
   string

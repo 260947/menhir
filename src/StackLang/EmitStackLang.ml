@@ -260,6 +260,15 @@ let initp =
 
 (* -------------------------------------------------------------------------- *)
 
+(* If the undocumented flag --profiling is passed, then we insert a [dump]
+   primitive instruction immediately before every [return] instruction. *)
+
+let dump () =
+  if Settings.profiling <> None then
+    prim_ (PrimDump (VReg lexbuf))
+
+(* -------------------------------------------------------------------------- *)
+
 (* Code labels and code generation. *)
 
 (* A code label is potentially the target of [jump] instructions. *)
@@ -662,6 +671,7 @@ let reduce mode prod =
     assert (n = 1);
     log "Accepting";
     let nt = Option.force (Production.classify prod) in
+    dump();
     return nt (VReg (id 0))
   end
   else

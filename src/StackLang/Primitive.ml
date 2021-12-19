@@ -22,6 +22,8 @@ let registers prim =
   | PrimOCamlAction (bindings, _prod, action) ->
       let vars = import (Action.vars action) in
       Bindings.codomain bindings + (vars - Bindings.domain bindings)
+  | PrimDump v ->
+      Value.registers [v]
 
 let prim_ocaml_action bs prod action =
   let vars = import (Action.vars action) in
@@ -36,6 +38,8 @@ let apply bs prim =
       prim_ocaml_action (Bindings.seq bs bs') prod action
   | PrimOCamlFieldAccess (v, field) ->
       PrimOCamlFieldAccess (Bindings.apply bs v, field)
+  | PrimDump v ->
+      PrimDump (Bindings.apply bs v)
 
 let pure prim =
   match prim with
@@ -44,3 +48,5 @@ let pure prim =
       false
   | PrimOCamlFieldAccess _ ->
       true
+  | PrimDump _ ->
+      false

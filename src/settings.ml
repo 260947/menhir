@@ -77,6 +77,12 @@ let dump =
 let dump_resolved =
   ref false
 
+let profiling =
+  ref None
+
+let set_profiling filename =
+  profiling := Some filename
+
 let reference_graph =
   ref false
 
@@ -446,6 +452,7 @@ let options = Arg.align [
   "--only-preprocess-uu", Arg.Unit (fun () -> preprocess_mode := PMOnlyPreprocess (PrintUnitActions true)),
                           " Print grammar with unit actions & tokens";
   "--only-tokens", Arg.Unit tokentypeonly, " Generate token type definition only, no code";
+  "--profiling", Arg.String set_profiling, "<filename> (undocumented)";
   "--random-seed", Arg.Int Random.init, "<seed> Set the random seed";
   "--random-self-init", Arg.Unit Random.self_init, " Pick a random seed in a system-dependent way";
   "--random-sentence-length", Arg.Set_int random_sentence_goal, "<length> Set the goal length for a random sentence";
@@ -663,6 +670,9 @@ let dump =
 
 let dump_resolved =
   !dump_resolved
+
+let profiling =
+  !profiling
 
 let reference_graph =
   !reference_graph

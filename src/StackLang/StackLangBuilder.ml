@@ -166,6 +166,9 @@ let move dst src =
 let prim r prim =
   extend (fun block -> IPrim (PReg r, prim, block))
 
+let prim_ prim =
+  extend (fun block -> IPrim (PWildcard, prim, block))
+
 let trace t =
   extend (fun block -> ITrace (t, block))
 

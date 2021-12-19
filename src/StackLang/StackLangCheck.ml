@@ -146,6 +146,8 @@ let wf_prim env p =
       let env = wf_bindings env bs in
       let vars = import (Action.vars action) in
       wf_regs env vars
+  | PrimDump v ->
+      wf_value env v
 
 let def_tokpat env tokpat =
   match tokpat with

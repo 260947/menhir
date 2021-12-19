@@ -126,6 +126,8 @@ let primitive prim =
         string "<semantic action>"
       else
         align (bindings bs ^/^ string "<semantic action>")
+  | PrimDump _v ->
+      string "<dump>"
 
 let trace s =
   OCaml.string s

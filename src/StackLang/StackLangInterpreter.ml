@@ -198,6 +198,9 @@ let exec_prim state prim =
         raise Abort;
       (* A semantic value is replaced with a dummy value. *)
       GVDummy
+  | PrimDump _ ->
+      (* This instruction is ignored by this reference interpreter. *)
+      GVDummy
 
 (* -------------------------------------------------------------------------- *)
 

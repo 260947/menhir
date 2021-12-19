@@ -85,6 +85,9 @@ val def : patterns -> values -> unit
 val prim : register -> primitive -> unit
   (* specialized for a pattern of the form [PReg r] *)
 
+val prim_: primitive -> unit
+  (* specialized for the pattern [PWildcard] *)
+
 val trace : trace -> unit
 
 val comment : string -> unit
