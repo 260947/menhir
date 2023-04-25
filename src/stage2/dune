@@ -41,6 +41,8 @@
   (flags
     (:include menhir_flags.sexp)
     -lg 1 -la 1 -lc 1
+    --stacklang-dump
+    --timings
     -v
   )
   (modules parser)
