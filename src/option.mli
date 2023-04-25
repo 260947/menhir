@@ -21,3 +21,9 @@ val value: 'a option -> default:'a -> 'a
 val split: ('a * 'b) option -> 'a option * 'b option
 val sub: ('a -> 'b -> bool) -> 'a option -> 'b option -> bool (* None <= Some *)
 val elements: 'a option -> 'a list
+
+(**Given a [leq_join] function on elements, [leq_join] constructs a
+   [leq_join] function on options, where [Some _] is less than [None].
+   The specification of a [leq_join] function is defined by the
+   signature [Fix.MINIMAL_SEMI_LATTICE]. *)
+val leq_join : ('a -> 'b -> 'b) -> 'a option -> 'b option -> 'b option

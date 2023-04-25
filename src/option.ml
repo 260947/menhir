@@ -103,3 +103,12 @@ let elements o =
       []
   | Some x ->
       [x]
+
+let leq_join leq_join o1 o2 =
+  match o1, o2 with
+  | None, _
+  | _, None ->
+      None
+  | Some x1, Some x2 ->
+      let x = leq_join x1 x2 in
+      if x == x2 then o2 else Some x
