@@ -134,6 +134,11 @@ module Run () = struct
       close_out file
     end
 
+  (* TODO *)
+
+  let _ : StackLang.label -> _ option =
+    StackLangStateAnalysis.analyze program
+
   (* If requested, dump the call graph of the StackLang program. *)
 
   let () =
