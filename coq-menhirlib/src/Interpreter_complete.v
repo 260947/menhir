@@ -9,9 +9,9 @@
 (*                                                                            *)
 (******************************************************************************)
 
-From Coq Require Import List Arith.
+From Stdlib Require Import List Arith.
 Import ListNotations.
-From Coq.ssr Require Import ssreflect.
+From Stdlib.ssr Require Import ssreflect.
 Require Import Alphabet Grammar.
 Require Automaton Interpreter Validator_complete.
 

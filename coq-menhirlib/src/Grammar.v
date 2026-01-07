@@ -9,7 +9,7 @@
 (*                                                                            *)
 (******************************************************************************)
 
-From Coq Require Import List Orders.
+From Stdlib Require Import List Orders.
 Import ListNotations.
 Require Import Alphabet.
 

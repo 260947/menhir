@@ -9,9 +9,9 @@
 (*                                                                            *)
 (******************************************************************************)
 
-From Coq Require Import List Syntax Derive.
+From Stdlib Require Import List Syntax Derive.
 Import ListNotations.
-From Coq.ssr Require Import ssreflect.
+From Stdlib.ssr Require Import ssreflect.
 Require Automaton.
 Require Import Alphabet Validator_classes.
 
@@ -226,8 +226,8 @@ Definition safe :=
   goto_past_state /\ reduce_ok.
 
 Derive is_safe
-SuchThat (IsValidator safe (is_safe ()))
-As safe_is_validator.
+in (IsValidator safe (is_safe ()))
+as safe_is_validator.
 Proof. subst is_safe. instantiate (1:=fun _ => _). apply _. Qed.
 
 End Make.

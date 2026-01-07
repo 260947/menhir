@@ -9,8 +9,8 @@
 (*                                                                            *)
 (******************************************************************************)
 
-From Coq Require Import List Syntax Derive.
-From Coq.ssr Require Import ssreflect.
+From Stdlib Require Import List Syntax Derive.
+From Stdlib.ssr Require Import ssreflect.
 Import ListNotations.
 Require Automaton.
 Require Import Alphabet Validator_classes.
@@ -382,8 +382,8 @@ Definition complete :=
   /\ end_reduce /\ non_terminal_goto /\ start_goto /\ non_terminal_closed.
 
 Derive is_complete_0
-SuchThat (forall im, IsItemsMap im -> IsValidator complete (is_complete_0 im))
-As complete_0_is_validator.
+in (forall im, IsItemsMap im -> IsValidator complete (is_complete_0 im))
+as complete_0_is_validator.
 Proof. intros im. subst is_complete_0. instantiate (1:=fun im => _). apply _. Qed.
 
 Definition is_complete (_:unit) := is_complete_0 (items_map ()).

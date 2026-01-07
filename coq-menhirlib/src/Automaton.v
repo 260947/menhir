@@ -11,8 +11,8 @@
 
 Require Grammar.
 Require Export Alphabet.
-From Coq Require Import Orders.
-From Coq Require Export List Syntax.
+From Stdlib Require Import Orders.
+From Stdlib Require Export List Syntax.
 
 Module Type AutInit.
   (** The grammar of the automaton. **)

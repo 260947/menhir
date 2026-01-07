@@ -9,7 +9,7 @@
 (*                                                                            *)
 (******************************************************************************)
 
-From Coq Require Import ZArith List Relations RelationClasses.
+From Stdlib Require Import ZArith List Relations RelationClasses.
 Import ListNotations.
 
 Local Obligation Tactic := intros.
@@ -218,9 +218,9 @@ Next Obligation.
 Qed.
 
 (** Definitions of [FSet]/[FMap] from [Comparable] **)
-Require Import OrderedTypeAlt.
-Require FSetAVL.
-Require FMapAVL.
+From Stdlib Require Import OrderedTypeAlt.
+From Stdlib Require FSetAVL.
+From Stdlib Require FMapAVL.
 Import OrderedType.
 
 Module Type ComparableM.

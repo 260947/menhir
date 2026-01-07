@@ -10,7 +10,7 @@
 (******************************************************************************)
 
 Require Grammar Automaton Interpreter_correct Interpreter_complete.
-From Coq Require Import Syntax Arith.
+From Stdlib Require Import Syntax Arith.
 
 Module Make(Export Aut:Automaton.T).
 Export Aut.Gram.

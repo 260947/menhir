@@ -1,5 +1,11 @@
 # Changes
 
+## YYYY/MM/DD
+
+* Use `From Stdlib` instead of `From Coq`.
+  Use `Derive ... in ... as` instead of `Derive ... SuchThat ... As`.
+  These changes avoid warnings with Rocq 9.
+
 ## 2026/01/08
 
 * Use `app_nil_r` instead of `app_nil_end`

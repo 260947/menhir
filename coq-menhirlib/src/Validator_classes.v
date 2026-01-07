@@ -9,8 +9,8 @@
 (*                                                                            *)
 (******************************************************************************)
 
-From Coq Require Import List.
-From Coq.ssr Require Import ssreflect.
+From Stdlib Require Import List.
+From Stdlib.ssr Require Import ssreflect.
 Require Import Alphabet.
 
 Class IsValidator (P : Prop) (b : bool) :=

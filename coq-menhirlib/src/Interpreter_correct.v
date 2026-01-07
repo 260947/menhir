@@ -9,11 +9,11 @@
 (*                                                                            *)
 (******************************************************************************)
 
-From Coq Require Import List.
+From Stdlib Require Import List.
 Import ListNotations.
 Require Import Alphabet.
 Require Grammar Automaton Interpreter.
-From Coq.ssr Require Import ssreflect.
+From Stdlib.ssr Require Import ssreflect.
 
 Module Make(Import A:Automaton.T) (Import Inter:Interpreter.T A).
 
