@@ -52,6 +52,9 @@ include Fix.Numbering.Operations(A)
 let _reductions : Reductions.t array =
   init A.reductions
 
+let _removed_reductions =
+  Array.make n []
+
 (* -------------------------------------------------------------------------- *)
 
 (* Read accessors. *)
@@ -61,15 +64,37 @@ let _reductions : Reductions.t array =
 let[@inline] reductions node =
   _reductions.(A.encode node)
 
+let removed_reductions node =
+  _removed_reductions.(A.encode node)
+
 (* Write accessors. *)
 
 let[@inline] filter_reductions node f =
   let i = A.encode node in
-  _reductions.(i) <- TerminalMap.fold f _reductions.(i) TerminalMap.empty
+  let filter_map t prods reductions =
+    (* Update map, record removal productions *)
+    match f t prods with
+    | None ->
+      _removed_reductions.(i) <- (t, prods) :: _removed_reductions.(i);
+      TerminalMap.remove t reductions
+    | Some prod ->
+      let removed =
+        List.filter (fun prod' -> not (Production.equal prod prod'))
+          prods
+      in
+      match removed with
+      | [] -> reductions
+      | prods ->
+        _removed_reductions.(i) <- (t, prods) :: _removed_reductions.(i);
+        TerminalMap.add t [prod] reductions
+  in
+  _reductions.(i) <-
+    TerminalMap.fold filter_map _reductions.(i) _reductions.(i)
 
 let[@inline] kill_reduction node t =
   let i = A.encode node in
-  let _prods, reductions = TerminalMap.find_and_remove t _reductions.(i) in
+  let prods, reductions = TerminalMap.find_and_remove t _reductions.(i) in
+  _removed_reductions.(i) <- (t, prods) :: _removed_reductions.(i);
   _reductions.(i) <- reductions
 
 (* -------------------------------------------------------------------------- *)
@@ -116,27 +141,28 @@ let shift_reduce, reduce_reduce =
 let () =
   iter @@ fun node ->
   let transitions = transitions node in
-  filter_reductions node @@ fun t prods reductions ->
+  filter_reductions node @@ fun t prods ->
   assert (prods <> []);
   if SymbolMap.mem (Symbol.T t) transitions then (
     (* There is a transition along [t], so this is a (possibly multi-way)
        shift/reduce conflict. Resolve it in favor of shifting by suppressing
        all reductions. *)
     shift_reduce := List.length prods + !shift_reduce;
-    reductions
+    None
   )
   else
     (* There is no transition along [t].
        Test whether multiple reductions are enabled. *)
     match prods with
-    | [] | [_] ->
-        (* There is just one reduction. No conflict. *)
-        TerminalMap.add t prods reductions
+    | [] -> assert false
+    | [prod] ->
+      (* There is just one reduction. No conflict. *)
+      Some prod
     | prod :: ((_ :: _) as prods) ->
-        (* We have a reduce/reduce conflict. Resolve in favor of a single
-           reduction, which is chosen by the function [best]. *)
-        reduce_reduce := List.length prods + !reduce_reduce;
-        TerminalMap.add t [ best prod prods ] reductions
+      (* We have a reduce/reduce conflict. Resolve in favor of a single
+         reduction, which is chosen by the function [best]. *)
+      reduce_reduce := List.length prods + !reduce_reduce;
+      Some (best prod prods)
 
 (* -------------------------------------------------------------------------- *)
 

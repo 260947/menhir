@@ -32,15 +32,6 @@
 
 open MiddleAPI
 
-(** Fields added by [Run] that are part of [Lr1] interface *)
-module type S = sig
-  module G : GRAMMAR
-  type node
-
-  (**[extra_reductions lr1] lists the extra reductions added to state [lr1] *)
-  val extra_reductions : node -> (G.Terminal.t * G.Production.t) list
-end
-
 module Run (A : LR1_AUTOMATON) = struct
 include A
 open Lr0.G

@@ -14,22 +14,10 @@
 open Report
 open MiddleAPI
 
-(** Fields added by [Run] that are part of [Lr1] interface *)
-module type S = sig
-  module G : GRAMMAR
-  type node
-
-  (**[extra_reductions lr1] lists the extra reductions added to state [lr1] *)
-  val extra_reductions : node -> (G.Terminal.t * G.Production.t) list
-end
-
 module Run (A : LR1_AUTOMATON) : sig
 
   include LR1_AUTOMATON with module Lr0 = A.Lr0
                          and type node = A.node
-
-  include S with module G := Lr0.G
-             and type node := A.node
 
   (**[warn c] emits information messages on channel [c] about the extra
      reductions that have been introduced. *)
@@ -38,4 +26,9 @@ module Run (A : LR1_AUTOMATON) : sig
   (**[warn c] emits warnings on channel [c] about useless %on_error_reduce
      declarations. *)
   val warn: channel -> unit
+
+  open Lr0.G
+
+  (**[extra_reductions lr1] lists the extra reductions added to state [lr1] *)
+  val extra_reductions : node -> (Terminal.t * Production.t) list
 end

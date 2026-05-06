@@ -141,7 +141,10 @@ let lr1_state (node : Lr1.node) : C.lr1_state_def =
     C.lr1_transitions =
       List.map transition (SymbolMap.bindings (Lr1.transitions node));
     C.lr1_reductions = (
-      let add t ps rs = (t2i t, p2i (List.hd ps)) :: rs in
+      let add t ps rs =
+        let t = t2i t in
+        List.fold_left (fun rs p -> (t, p2i p) :: rs) rs ps
+      in
       TerminalMap.fold_rev add (Lr1.reductions node) []
     );
     C.lr1_default_reduction =
