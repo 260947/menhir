@@ -10,6 +10,36 @@
 
 open MiddleAPI
 
+(* Remember the actions removed during conflict resolution for the cmly file *)
+
+
+(** Fields added by [Run] that are part of [Lr1] interface *)
+module type S = sig
+  module G : GRAMMAR
+  type node
+
+  (** A resolved conflict is recorded as a triple [label, target, silent].
+      Label is the lookahead terminal that triggered the conflict.
+      target describes the action that has been removed: the state that would
+      have been reached by a transition or the productions (one or more) that
+      would have been reduced.
+      If [silent], this was done because of conflict resolution directives.
+      Otherwise, this is an unexpected conflict that was reported. *)
+  type 'target conflict = {
+    conflict_label: G.Terminal.t;
+    conflict_target: 'target;
+    conflict_silent: bool;
+  }
+
+  (**[conflicting_transitions lr1] lists the transitions removed during conflict
+     resolution. **)
+  val conflicting_transitions : node -> node conflict list
+
+  (**[conflicting_reductions lr1] lists the reductions removed during conflict
+     resolution. **)
+  val conflicting_reductions : node -> G.Production.t list conflict list
+end
+
 module Run
 (A : LR1_AUTOMATON)
 (Precedence : sig
