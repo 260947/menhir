@@ -32,6 +32,15 @@
 
 open MiddleAPI
 
+(** Fields added by [Run] that are part of [Lr1] interface *)
+module type S = sig
+  module G : GRAMMAR
+  type node
+
+  (**[extra_reductions lr1] lists the extra reductions added to state [lr1] *)
+  val extra_reductions : node -> (G.Terminal.t * G.Production.t) list
+end
+
 module Run (A : LR1_AUTOMATON) = struct
 include A
 open Lr0.G
@@ -71,21 +80,31 @@ let prioritized =
 let extra_nts =
   ref NonterminalSet.empty
 
+(* Remember the reductions added to each state *)
+
+let _extra_reductions =
+  Array.make n []
+
 (* -------------------------------------------------------------------------- *)
 
 (* Read accessors. *)
 
-(* These accessors are public: they are part of the signature [LR1_AUTOMATON].*)
+(* These accessors are public: they are part of [LR1_AUTOMATON] or
+   [ExtraReductions.Run] signatures.*)
 
 let[@inline] reductions node =
   _reductions.(A.encode node)
+
+let extra_reductions node =
+  _extra_reductions.(A.encode node)
 
 (* Write accessors. *)
 
 let[@inline] add_reduction node t prod =
   let i = A.encode node in
   assert (not (TerminalMap.mem t _reductions.(i)));
-  _reductions.(i) <- TerminalMap.add t [prod] _reductions.(i)
+  _reductions.(i) <- TerminalMap.add t [prod] _reductions.(i);
+  _extra_reductions.(i) <- (t, prod) :: _extra_reductions.(i)
 
 (* -------------------------------------------------------------------------- *)
 
@@ -111,9 +130,9 @@ let[@inline] productions node : Production.t list =
 
 (* -------------------------------------------------------------------------- *)
 
-(* [extra_reductions node] creates extra reductions at the node [node]. *)
+(* add_extra_reductions node] creates extra reductions at the node [node]. *)
 
-let extra_reductions node =
+let add_extra_reductions node =
   (* Compute the productions which this node can reduce. *)
   let prods = productions node in
   (* Keep only those whose left-hand symbol is marked [%on_error_reduce]. *)
@@ -151,7 +170,7 @@ let extra_reductions node =
 let () =
   iter @@ fun node ->
   if not (A.forbid_default_reduction node) then
-    extra_reductions node
+    add_extra_reductions node
 
 (* -------------------------------------------------------------------------- *)
 

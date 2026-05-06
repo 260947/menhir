@@ -27,3 +27,5 @@
 open MiddleAPI
 
 include LR1 with module Lr0 = Lr0
+
+include ExtraReductions.S with module G := Lr0.G and type node := node
