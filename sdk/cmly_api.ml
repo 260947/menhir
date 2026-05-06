@@ -233,6 +233,11 @@ module type GRAMMAR = sig
 
     val reductions   : t -> (terminal * production list) list
     [@@ocaml.deprecated "Please use [get_reductions]"]
+
+    val silent_transition_conflicts : t -> (terminal * t) list
+    val silent_reduction_conflicts : t -> (terminal * production list) list
+    val severe_reduction_conflicts : t -> (terminal * production list) list
+    val extra_reductions : t -> (terminal * production) list
   end
 
   module Print : sig

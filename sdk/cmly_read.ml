@@ -355,6 +355,11 @@ module Lift (G : sig val grammar : grammar end) : GRAMMAR = struct
     let reductions i =
       List.map (fun (s, p) -> (s, [p]))
         table.(i).lr1_reductions
+    let silent_transition_conflicts i =
+      table.(i).lr1_silent_transition_conflicts
+    let silent_reduction_conflicts i = table.(i).lr1_silent_reduction_conflicts
+    let severe_reduction_conflicts i = table.(i).lr1_severe_reduction_conflicts
+    let extra_reductions i = table.(i).lr1_extra_reductions
   end
 
   module Print = struct
