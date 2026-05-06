@@ -18,25 +18,23 @@ module type S = sig
   module G : GRAMMAR
   type node
 
-  (** A resolved conflict is recorded as a triple [label, target, silent].
-      Label is the lookahead terminal that triggered the conflict.
-      target describes the action that has been removed: the state that would
-      have been reached by a transition or the productions (one or more) that
-      would have been reduced.
-      If [silent], this was done because of conflict resolution directives.
-      Otherwise, this is an unexpected conflict that was reported. *)
+  (** A [conflict] represents an action that was discarded during conflict
+      resolution to ensure the automaton is deterministic. *)
   type 'target conflict = {
-    conflict_label: G.Terminal.t;
-    conflict_target: 'target;
-    conflict_silent: bool;
+    conflict_lookahead: G.Terminal.t; (** The terminal that triggered the
+                                          conflict. *)
+    conflict_target: 'target; (** The discarded action (e.g., a destination
+                                  state or a set of productions). *)
+    conflict_silent: bool;    (** [true] if resolved by a directive;
+                                  [false] if it was an unexpected conflict. *)
   }
 
-  (**[conflicting_transitions lr1] lists the transitions removed during conflict
-     resolution. **)
+  (** [conflicting_transitions lr1] returns the transitions (shifts) removed
+      during conflict resolution for the given node. **)
   val conflicting_transitions : node -> node conflict list
 
-  (**[conflicting_reductions lr1] lists the reductions removed during conflict
-     resolution. **)
+  (** [conflicting_reductions lr1] returns the reductions removed
+      during conflict resolution for the given node. **)
   val conflicting_reductions : node -> G.Production.t list conflict list
 end
 
