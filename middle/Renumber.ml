@@ -10,7 +10,13 @@
 
 open MiddleAPI
 
-module Run (A : LR1_AUTOMATON) = struct
+module type S = sig
+  include LR1_AUTOMATON
+  include SilentConflictResolution.S with module G := Lr0.G
+                                      and type node := node
+end
+
+module Run (A : S) = struct
 open A.Lr0.G
 
 let start_time =

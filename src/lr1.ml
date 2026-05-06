@@ -88,6 +88,10 @@ let () =
 module A2 =
   Renumber.Run(A1)
 
+let silent_transition_conflicts = A2.removed_transitions
+
+let silent_reduction_conflicts = A2.removed_reductions
+
 let () =
   A2.diagnostics (getA 1) (* info *)
 
@@ -132,11 +136,12 @@ let () =
 
 module type AUTOMATON =
   LR1_AUTOMATON with module Lr0 = Lr0
+                 and type node = A2.node
 
-let a3 =
+let a3, severe_reduction_conflicts =
   if Settings.enabled_GLR then
     (* Skip severe conflict resolution; define [A3] as [A2]. *)
-    (module A2 : AUTOMATON)
+    ((module A2 : AUTOMATON), (fun _ -> []))
   else
     (* Perform severe conflict resolution. *)
     let module A3 =
@@ -144,7 +149,7 @@ let a3 =
         (struct let main = main end)
     in
     A3.diagnostics(); (* warnings *)
-    (module A3 : AUTOMATON)
+    ((module A3 : AUTOMATON), A3.removed_reductions)
 
 module A3 = (val a3)
 
@@ -176,6 +181,8 @@ let () =
 
 let () =
   A4.info (getA 1) (* info *)
+
+let extra_reductions = A4.extra_reductions
 
 (* -------------------------------------------------------------------------- *)
 

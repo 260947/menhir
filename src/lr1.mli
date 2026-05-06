@@ -28,4 +28,14 @@ open MiddleAPI
 
 include LR1 with module Lr0 = Lr0
 
-include ExtraReductions.S with module G := Lr0.G and type node := node
+open Lr0.G
+
+(**[extra_reductions lr1] lists the reductions added to state [lr1]
+   to obey %on_error_reduce directives. *)
+val extra_reductions : node -> (Terminal.t * Production.t) list
+
+val silent_transition_conflicts : node -> (Terminal.t * node) list
+
+val silent_reduction_conflicts : node -> (Terminal.t * Production.t list) list
+
+val severe_reduction_conflicts : node -> (Terminal.t * Production.t list) list

@@ -20,9 +20,15 @@
 open Report
 open MiddleAPI
 
-module Run (A : LR1_AUTOMATON) : sig
+module type S = sig
+  include LR1_AUTOMATON
+  include SilentConflictResolution.S with module G := Lr0.G
+                                      and type node := node
+end
 
-  include LR1_AUTOMATON with module Lr0 = A.Lr0
+module Run (A : S) : sig
+
+  include S with module Lr0 = A.Lr0
 
   (**[diagnostics c] emits an information message about the unreachable nodes
      that have disappeared. The message is emitted via the channel [c]. *)

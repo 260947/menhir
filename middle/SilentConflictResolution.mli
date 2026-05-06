@@ -17,6 +17,16 @@
 open Report
 open MiddleAPI
 
+(* Remember the actions removed during conflict resolution for the cmly file *)
+module type S = sig
+  module G : GRAMMAR
+  type node
+
+  val removed_transitions : node -> (G.Terminal.t * node) list
+
+  val removed_reductions : node -> (G.Terminal.t * G.Production.t list) list
+end
+
 module Run
 (A : LR1_AUTOMATON)
 (Precedence : sig
@@ -47,4 +57,5 @@ end)
      warnings are emitted on the channel [c]. *)
   val warnings: channel -> unit
 
+  include S with module G := Lr0.G and type node := A.node
 end

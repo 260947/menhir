@@ -123,6 +123,18 @@ type lr1_state_def = {
      as a default reduction. Regardless of the value of this field, the above
      fields are populated normally. *)
 
+  lr1_silent_transition_conflicts: (terminal * lr1) list;
+  lr1_silent_reduction_conflicts: (terminal * production list) list;
+  lr1_severe_reduction_conflicts: (terminal * production list) list;
+  (** These field record the changes done during conflict resolution, to make the
+      automaton deterministic.
+      The [bool] component is true iff the conflict was silent (expected), and
+      false if accidental. **)
+
+  lr1_extra_reductions: (terminal * production) list;
+  (** These are the reductions that were added to implement the %on_error_reduce
+      directive (they already appear in [lr1_reductions]). *)
+
 }
 
 (* The surface syntax of a grammar, as found in the front-end.
