@@ -224,19 +224,58 @@ module type GRAMMAR = sig
     val items        : t -> item list
   end
 
+  (** LR(1) parser state automaton. *)
   module Lr1 : sig
     include INDEXED with type t = lr1
-    val lr0          : t -> lr0
-    val transitions  : t -> (symbol * t) list
+
+    (** Returns the corresponding LR(0) state. *)
+    val lr0 : t -> lr0
+
+    (** Returns the transitions (shift and goto) of this state.
+        Each element is a pair [(symbol, next_state)].
+        Deterministic LR(1) automata have at most one action (transition or
+        reduction) per symbol. In a GLR automaton, multiple transitions for the
+        same symbol may exist. *)
+    val transitions : t -> (symbol * t) list
+
+    (** Returns the reduction actions of this state.
+        Each element is a pair [(lookahead, production)].
+        Deterministic LR(1) automata have at most one action per symbol.
+        GLR states may contain multiple reductions for the same terminal. *)
     val get_reductions : t -> (terminal * production) list
+
+    (** An optimization returning a reduction applicable without checking the
+        lookahead symbol.
+        Returns [Some r] if the only action of this state is a reduction, and
+        the parser generator deemed it safe to execute unconditionally.
+        ([get_reductions] still lists it with the valid lookahead symbols). *)
     val default_reduction : t -> production option
 
-    val reductions   : t -> (terminal * production list) list
+    val reductions : t -> (terminal * production list) list
     [@@ocaml.deprecated "Please use [get_reductions]"]
 
+    (** Lists transitions that were removed during conflict resolution due to
+        precedence directives ([%left], [%right], [%nonassoc]). These represent
+        shifts that were suppressed to resolve shift/reduce conflicts. *)
     val silent_transition_conflicts : t -> (terminal * t) list
+
+    (** Lists reductions that were removed during conflict resolution due to
+        precedence directives ([%left], [%right], [%nonassoc]). These represent
+        reductions that were suppressed to resolve conflicts. *)
     val silent_reduction_conflicts : t -> (terminal * production list) list
+
+    (** Lists reductions that were removed to make the automaton deterministic
+        but for which no precedence directive was applicable.
+        These correspond to parser conflicts resolved by the generator's default
+        tie-breaking rules. *)
     val severe_reduction_conflicts : t -> (terminal * production list) list
+
+    (** Lists reductions inserted to implement [%on_error_reduce] error logic.
+        These do not affect the parsing of valid sentences but complete the
+        automaton to handle a broader range of errors.
+        They are included in [get_reductions] (and the deprecated [reductions]).
+        To compute the "natural" LR(1) reductions as if [%on_error_reduce] had
+        not been used, subtract [extra_reductions] from the reduction lists. *)
     val extra_reductions : t -> (terminal * production) list
   end
 
