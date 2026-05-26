@@ -257,7 +257,7 @@ module type GRAMMAR = sig
     (** Lists transitions that were removed during conflict resolution due to
         precedence directives ([%left], [%right], [%nonassoc]). These represent
         shifts that were suppressed to resolve shift/reduce conflicts. *)
-    val silent_transition_conflicts : t -> (terminal * t) list
+    val silent_transition_conflicts : t -> (terminal * (Lr0.t, t) Either.t) list
 
     (** Lists reductions that were removed during conflict resolution due to
         precedence directives ([%left], [%right], [%nonassoc]). These represent

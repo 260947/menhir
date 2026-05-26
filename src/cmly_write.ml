@@ -137,6 +137,12 @@ let transition (sym, node) : C.symbol * C.lr1 =
 
 let lr1_state (node : Lr1.node) : C.lr1_state_def =
   let lift_reduction_conflict (t, prods) = (t2i t, List.map p2i prods) in
+  let lift_conflict_target node =
+    match Lr1.encode node with
+    | code -> Either.Right code
+    | exception (Invalid_argument _) ->
+      Either.Left (Lr0.encode (Lr0.ALR1.core (Lr1.state node)))
+  in
   {
     C.lr1_lr0 = Lr0.encode (Lr0.ALR1.core (Lr1.state node));
     C.lr1_transitions =
@@ -151,7 +157,7 @@ let lr1_state (node : Lr1.node) : C.lr1_state_def =
     C.lr1_default_reduction =
       Option.map (fun (p, _ts) -> p2i p) (Lr1.test_default_reduction node);
     C.lr1_silent_transition_conflicts = (
-      let add (t, node) = (t2i t, Lr1.encode node) in
+      let add (t, node) = (t2i t, lift_conflict_target node) in
       List.map add (Lr1.silent_transition_conflicts node);
     );
     C.lr1_silent_reduction_conflicts = (

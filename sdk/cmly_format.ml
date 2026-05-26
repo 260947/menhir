@@ -123,7 +123,7 @@ type lr1_state_def = {
      as a default reduction. Regardless of the value of this field, the above
      fields are populated normally. *)
 
-  lr1_silent_transition_conflicts: (terminal * lr1) list;
+  lr1_silent_transition_conflicts: (terminal * (lr0, lr1) Either.t) list;
   lr1_silent_reduction_conflicts: (terminal * production list) list;
   lr1_severe_reduction_conflicts: (terminal * production list) list;
   (** These field record the changes done during conflict resolution, to make the
