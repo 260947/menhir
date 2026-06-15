@@ -259,7 +259,7 @@ WWW     := www
 # is able to compile OCaml. This test requires about 3 minutes.
 
 .PHONY: release
-release:
+release: pack
 # Check that we have hevea.
 	@ if ! which hevea ; then \
 	    echo "hevea is missing. The current opam switch is:" ; \
@@ -458,3 +458,28 @@ mdl:
 	  cp $$f $$f.bak && expand $$f.bak > $$f && rm $$f.bak ; \
 	done
 	@ mdl $(MDFILES)
+
+# ----------------------------------------------------------------------------
+
+# [make pack] checks that every module that is part of the library MenhirLib
+# is listed in the file lib/pack/menhirLib.mlpack. To do so, we check that
+# every file of the form lib/*.ml has a corresponding entry in the file
+# lib/pack/menhirLib.mlpack.
+
+# We do not check the reverse inclusion.
+
+# The file lib/StaticVersion.ml is generated, so it does not appear in the
+# directory lib/ but does have an entry in lib/pack/menhirLib.mlpack.
+
+# This sanity check is executed by [make release].
+
+.PHONY: pack
+pack:
+	@ cd lib && for m in $$(ls *.ml) ; do \
+	  m=$${m%.ml} ; \
+	  if ! grep $$m pack/menhirLib.mlpack >/dev/null ; then \
+	    echo "Error: the module $$m (which seems to be part of MenhirLib)" ; \
+	    echo "is not listed in the file lib/pack/menhirLib.mlpack." ; \
+	    exit 1 ; \
+	  fi \
+	done
