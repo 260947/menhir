@@ -186,23 +186,6 @@ TARBALL  := $(CURRENT)/$(PACKAGE).tar.gz
 
 # -------------------------------------------------------------------------
 
-# The names of the modules in MenhirLib are obtained by reading the
-# non-comment lines in menhirLib.mlpack.
-
-MENHIRLIB_MODULES := \
-  $(shell grep -ve "^[ \t\n\r]*\#" lib/pack/menhirLib.mlpack)
-
-# The names of the source files in MenhirLib are obtained by adding
-# an .ml or .mli extension to the module name. (We assume that the
-# first letter of the file name is a capital letter.)
-
-MENHIRLIB_FILES   := \
-  $(shell for m in $(MENHIRLIB_MODULES) ; do \
-    ls lib/$$m.{ml,mli} 2>/dev/null ; \
-  done)
-
-# -------------------------------------------------------------------------
-
 # Propagating an appropriate header into every file.
 
 # This requires a version of headache that supports UTF-8; please use
